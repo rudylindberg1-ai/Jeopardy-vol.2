@@ -82,7 +82,7 @@
             <form id="studentJoinForm" onsubmit="handleStudentJoin(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Rums-kod</label>
-                <input id="inputRoomCode" type="text" maxlength="8" required autocomplete="off" placeholder="t.ex. XMAS2-482"
+                <input id="inputRoomCode" type="text" maxlength="10" required autocomplete="off" placeholder="t.ex. X2-482"
                   class="w-full px-4 py-3 rounded-xl bg-blue-950 border-2 border-blue-600/70 focus:border-[#ffcc00] text-white font-mono font-extrabold text-xl uppercase tracking-widest placeholder:text-blue-500/60 focus:outline-none" />
               </div>
               <div>
@@ -114,7 +114,7 @@
             <ul class="space-y-2.5 text-xs sm:text-sm text-blue-100 bg-blue-950/70 border border-blue-800/80 rounded-2xl p-4 mb-6">
               <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Runda 1 (100–500 p):</strong> Hundraser, Mat från fjärran, Vilken sekt, Huvudstäder, Oscarsvinnare</span></li>
               <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Runda 2 (200–1000 p):</strong> Svenska hits, Svenska skådespelare, Vilken dryck, Nu och då, Vilken frukt</span></li>
-              <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Final Jeopardy:</strong> Julklappens hemlighet</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Final Jeopardy:</strong> Året som gått</span></li>
             </ul>
           </div>
           <div class="space-y-2.5">
@@ -135,7 +135,7 @@
         <span id="studentAvatarDot" class="w-4 h-4 rounded-full bg-emerald-400 shrink-0 ring-2 ring-white/40"></span>
         <div class="truncate">
           <div id="studentHeaderName" class="font-bold text-base sm:text-lg text-white truncate">Spelarlag</div>
-          <div class="text-xs text-blue-300 font-mono">Rum: <span id="studentHeaderRoom" class="text-[#ffcc00] font-bold">XMAS2-000</span></div>
+          <div class="text-xs text-blue-300 font-mono">Rum: <span id="studentHeaderRoom" class="text-[#ffcc00] font-bold">X2-000</span></div>
         </div>
       </div>
       <div class="flex items-center gap-3">
@@ -176,7 +176,7 @@
       <button onclick="copyRoomCode()" title="Klicka för att kopiera rums-kod"
         class="flex items-center gap-2 bg-emerald-950/90 hover:bg-emerald-900 border-2 border-emerald-400/80 px-3.5 py-1 rounded-xl shadow-lg transition cursor-pointer group">
         <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-300">Rums-kod:</span>
-        <span id="hostRoomCodeDisplay" class="font-mono font-black text-lg sm:text-2xl text-white tracking-widest">XMAS2-000</span>
+        <span id="hostRoomCodeDisplay" class="font-mono font-black text-lg sm:text-2xl text-white tracking-widest">X2-000</span>
         <span class="text-xs text-emerald-300 group-hover:scale-110 transition">📋</span>
       </button>
       <div id="roundBadge" class="hidden xl:flex items-center gap-2 bg-blue-950/90 border border-blue-600/60 px-3 py-1 rounded-lg text-sm font-semibold text-blue-200">
@@ -271,7 +271,7 @@
         <div id="finalClueText" class="hidden text-2xl sm:text-4xl font-bold leading-snug text-white text-shadow-jeopardy">
           Denna svenska artist fick sitt stora genombrott med låten "Hålla handen" och har vunnit flera Grammisar – men vad heter hon?
         </div>
-        <div id="finalAnswerText" class="hidden mt-6 pt-6 border-t border-blue-400/40 text-2xl sm:text-4xl font-extrabold text-[#ffcc00]">Veronica Maggio (eller Molly Sandén, beroende på tolkning)</div>
+        <div id="finalAnswerText" class="hidden mt-6 pt-6 border-t border-blue-400/40 text-2xl sm:text-4xl font-extrabold text-[#ffcc00]">Veronica Maggio</div>
       </div>
       <div id="finalWagersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left"></div>
       <div class="flex flex-wrap justify-center gap-3 pt-2">
@@ -287,7 +287,7 @@
       <div class="flex items-center justify-between border-b border-blue-700/60 pb-4 mb-5">
         <div>
           <h2 class="text-2xl font-display font-bold text-[#ffcc00] tracking-wide">RUMSLISTA & BUZZER-INSTÄLLNINGAR</h2>
-          <p class="text-xs sm:text-sm text-blue-200 mt-0.5">Rums-kod: <strong id="setupModalRoomCode" class="font-mono text-[#ffcc00]">XMAS2-000</strong> — Spelare kan ansluta när som helst.</p>
+          <p class="text-xs sm:text-sm text-blue-200 mt-0.5">Rums-kod: <strong id="setupModalRoomCode" class="font-mono text-[#ffcc00]">X2-000</strong> — Spelare kan ansluta när som helst.</p>
         </div>
         <button onclick="closeSetupModal()" class="text-blue-200 hover:text-white text-2xl font-bold px-2">✕</button>
       </div>
@@ -359,7 +359,7 @@
             name: "Vilken sekt",
             clues: [
               { points: 100, clue: "Vilken sekt grundades av L. Ron Hubbard?", answer: "Scientologikyrkan", note: "" },
-              { points: 200, clue: "Vilken sekt har en känd symbol med en kors och en cirkel?", answer: "Scientologi (eller Jehovas vittnen)", note: "" },
+              { points: 200, clue: "Vilken sekt har en känd symbol med ett kors och en cirkel?", answer: "Scientologi (eller Jehovas vittnen)", note: "" },
               { points: 300, clue: "Vilken sekt grundades i USA på 1800-talet och har starka regler om blodtransfusioner?", answer: "Jehovas vittnen", note: "" },
               { points: 400, clue: "Vilken sekt grundades av Charles Taze Russell?", answer: "Jehovas vittnen", note: "" },
               { points: 500, clue: "Vilken sekt är känd för sin tro på UFO:n och har sitt högkvarter i USA?", answer: "Raelismen (eller Scientologi)", note: "" }
@@ -550,10 +550,10 @@
       });
     }
 
-    function generateRoomCode() { return `XMAS2-${Math.floor(100 + Math.random() * 900)}`; }
+    function generateRoomCode() { return `X2-${Math.floor(100 + Math.random() * 900)}`; }
     function normalizeRoomCode(raw) {
       let clean = raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
-      if (/^\d{3,4}$/.test(clean)) clean = `XMAS2-${clean}`;
+      if (/^\d{3,4}$/.test(clean)) clean = `X2-${clean}`;
       return clean;
     }
 

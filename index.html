@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Familje-Jeopardy 2 — Julspecial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --jeopardy-blue: #060ce9;
+      --jeopardy-dark: #03065e;
+      --jeopardy-card: #0a119e;
+      --jeopardy-card-hover: #141ec4;
+      --jeopardy-gold: #ffcc00;
+      --jeopardy-gold-glow: rgba(255, 204, 0, 0.45);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top center, #0d168c 0%, #030538 100%);
+      color: #ffffff;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Oswald', sans-serif; letter-spacing: 0.03em; }
+    .text-shadow-jeopardy { text-shadow: 0 3px 6px rgba(0, 0, 0, 0.85); }
+    .card-shadow { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    .buzzer-pulse { animation: pulseGlow 1.1s infinite alternate; }
+    @keyframes pulseGlow {
+      from { transform: scale(1); box-shadow: 0 0 25px rgba(255, 204, 0, 0.65); }
+      to { transform: scale(1.02); box-shadow: 0 0 45px rgba(255, 204, 0, 0.95); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .student-buzzer-btn {
+      box-shadow: 0 14px 0 #7f1d1d, 0 22px 35px rgba(0, 0, 0, 0.65), inset 0 4px 10px rgba(255, 255, 255, 0.35);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .student-buzzer-btn:active:not(:disabled),
+    .student-buzzer-btn.pressed {
+      transform: translateY(10px);
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 15px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.2);
+    }
+    .student-buzzer-btn:disabled {
+      box-shadow: 0 8px 0 #1e293b, 0 12px 20px rgba(0, 0, 0, 0.4);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(3, 6, 94, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 204, 0, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <div id="landingScreen" class="fixed inset-0 bg-[radial-gradient(circle_at_top,#121ea6_0%,#02042b_100%)] z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-4xl w-full my-auto space-y-6 animate-pop">
+      <div class="text-center space-y-2">
+        <div class="inline-block bg-[#ffcc00] text-[#03065e] font-display font-bold text-sm sm:text-base px-4 py-1 rounded-full tracking-widest uppercase shadow-lg">
+          Julspecial • Familjeupplaga 2
+        </div>
+        <h1 class="font-display font-bold text-4xl sm:text-6xl text-white tracking-wide text-shadow-jeopardy">
+          FAMILJE-JEOPARDY 2
+        </h1>
+        <p class="text-blue-200 text-sm sm:text-lg max-w-xl mx-auto">
+          Projicera tavlan på TV:n medan familjen ansluter från sina telefoner och använder <strong class="text-[#ffcc00]">Mellanslag</strong> som buzzer!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-[#070d75]/95 border-2 border-blue-500/60 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">För spelare</span>
+              <span class="text-2xl">📱</span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-1">Gå med i spelet</h2>
+            <p class="text-blue-200 text-xs sm:text-sm mb-5">Skriv in rums-koden som visas på skärmen och ditt lagnamn.</p>
+            <form id="studentJoinForm" onsubmit="handleStudentJoin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Rums-kod</label>
+                <input id="inputRoomCode" type="text" maxlength="8" required autocomplete="off" placeholder="t.ex. XMAS2-482"
+                  class="w-full px-4 py-3 rounded-xl bg-blue-950 border-2 border-blue-600/70 focus:border-[#ffcc00] text-white font-mono font-extrabold text-xl uppercase tracking-widest placeholder:text-blue-500/60 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Ditt namn eller lagnamn</label>
+                <input id="inputPlayerName" type="text" maxlength="22" required autocomplete="off" placeholder="t.ex. Mormor & Farfar"
+                  class="w-full px-4 py-3 rounded-xl bg-blue-950 border-2 border-blue-600/70 focus:border-[#ffcc00] text-white font-bold text-base placeholder:text-blue-500/60 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Välj lagfärg</label>
+                <div id="colorPickerRow" class="flex flex-wrap gap-2.5"></div>
+              </div>
+              <button id="btnStudentJoin" type="submit"
+                class="w-full py-3.5 rounded-xl bg-[#ffcc00] hover:bg-yellow-300 active:scale-[0.99] text-[#03065e] font-extrabold text-lg shadow-xl transition cursor-pointer mt-2">
+                Gå med & öppna buzzer →
+              </button>
+            </form>
+          </div>
+          <div id="cloudStatusBadge" class="mt-4 text-center text-xs text-blue-300">Ansluter till nätverket...</div>
+        </div>
+
+        <div class="bg-[#050954]/95 border-2 border-[#ffcc00]/50 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-lg bg-[#ffcc00]/20 border border-[#ffcc00]/50 text-[#ffcc00] text-xs font-extrabold uppercase tracking-wider">För spelledare / TV</span>
+              <span class="text-2xl">📺</span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-1">Vara värd & projicera</h2>
+            <p class="text-blue-200 text-xs sm:text-sm mb-5">Skapar en unik rums-kod för familjen att ansluta med, med live-buzzer och poängräkning.</p>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-blue-100 bg-blue-950/70 border border-blue-800/80 rounded-2xl p-4 mb-6">
+              <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Runda 1 (100–500 p):</strong> Hundraser, Mat från fjärran, Vilken sekt, Huvudstäder, Oscarsvinnare</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Runda 2 (200–1000 p):</strong> Svenska hits, Svenska skådespelare, Vilken dryck, Nu och då, Vilken frukt</span></li>
+              <li class="flex items-start gap-2"><span class="text-[#ffcc00] font-bold">✓</span><span><strong>Final Jeopardy:</strong> Julklappens hemlighet</span></li>
+            </ul>
+          </div>
+          <div class="space-y-2.5">
+            <button id="btnCreateHostRoom" onclick="startHostSession()"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/50 text-white font-extrabold text-lg shadow-xl transition cursor-pointer">
+              🚀 Skapa live-rum (värd)
+            </button>
+            <p class="text-[11px] text-center text-blue-300/80">Du kan även lägga till lokala lag när som helst inne i spelet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentView" class="fixed inset-0 bg-[radial-gradient(circle_at_top,#0f1a96_0%,#020429_100%)] z-40 hidden flex-col justify-between p-4 sm:p-6">
+    <div class="max-w-2xl w-full mx-auto flex items-center justify-between gap-3 bg-blue-950/90 border border-blue-700/70 rounded-2xl px-4 py-3 shadow-lg">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="studentAvatarDot" class="w-4 h-4 rounded-full bg-emerald-400 shrink-0 ring-2 ring-white/40"></span>
+        <div class="truncate">
+          <div id="studentHeaderName" class="font-bold text-base sm:text-lg text-white truncate">Spelarlag</div>
+          <div class="text-xs text-blue-300 font-mono">Rum: <span id="studentHeaderRoom" class="text-[#ffcc00] font-bold">XMAS2-000</span></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-blue-300 font-bold">Poäng</div>
+          <div id="studentHeaderScore" class="font-display font-bold text-2xl sm:text-3xl text-[#ffcc00]">0</div>
+        </div>
+        <button onclick="leaveStudentRoom()" class="px-3 py-1.5 rounded-xl bg-blue-900/80 hover:bg-rose-900/80 border border-blue-700 text-xs font-semibold text-blue-200 hover:text-white transition">Lämna</button>
+      </div>
+    </div>
+
+    <div class="max-w-2xl w-full mx-auto my-auto flex flex-col items-center text-center gap-5 py-3">
+      <div id="studentClueBox" class="w-full bg-[#070d78]/95 border-2 border-blue-500/50 rounded-3xl p-5 sm:p-6 shadow-xl transition-all">
+        <div class="flex items-center justify-center gap-2 mb-2">
+          <span id="studentClueCategory" class="text-xs font-display uppercase tracking-widest px-2.5 py-0.5 rounded-md bg-blue-900 text-blue-200">STANDBY</span>
+          <span id="studentCluePoints" class="hidden text-xs font-display font-bold px-2.5 py-0.5 rounded-md bg-[#ffcc00] text-[#03065e]">100 PTS</span>
+        </div>
+        <div id="studentClueText" class="text-lg sm:text-2xl font-bold text-white leading-snug">Väntar på att spelledaren väljer en fråga...</div>
+        <div id="studentRevealedAnswer" class="hidden mt-4 pt-3 border-t border-blue-400/30 text-base sm:text-xl font-extrabold text-[#ffcc00]"></div>
+      </div>
+      <div id="studentStatusBanner" class="w-full py-3 px-4 rounded-2xl bg-slate-800/90 border border-slate-600 text-slate-200 font-extrabold text-base sm:text-xl tracking-wide uppercase shadow">⏳ Väntar på fråga...</div>
+      <button id="studentBigBuzzer" type="button" disabled onclick="handleStudentBuzzAttempt()"
+        class="student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-slate-600 to-slate-800 border-8 border-slate-500 flex flex-col items-center justify-center text-white cursor-not-allowed select-none">
+        <span id="studentBuzzerIcon" class="text-5xl sm:text-6xl mb-2">🔒</span>
+        <span id="studentBuzzerLabel" class="font-display font-bold text-2xl sm:text-3xl tracking-wider uppercase">LÅST</span>
+        <span class="text-xs font-semibold opacity-80 mt-1">[ MELLANSLAG ]</span>
+      </button>
+    </div>
+
+    <div class="max-w-2xl w-full mx-auto text-center text-xs sm:text-sm text-blue-300 bg-blue-950/60 border border-blue-800/60 rounded-xl py-2 px-4">
+      💡 Tips: Håll fliken aktiv och tryck <kbd class="px-2 py-0.5 rounded bg-blue-900 border border-blue-600 text-[#ffcc00] font-mono font-bold">MELLANSLAG</kbd> direkt när buzzer öppnar!
+    </div>
+  </div>
+
+  <header id="hostHeader" class="w-full bg-[#020436]/90 border-b border-blue-800/70 px-4 py-2.5 hidden flex-wrap items-center justify-between gap-3 shadow-lg z-20">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <div class="bg-[#ffcc00] text-[#03065e] font-display font-bold text-lg sm:text-2xl px-3 py-1 rounded-lg tracking-wider shadow">FAMILJE-JEOPARDY 2</div>
+      <button onclick="copyRoomCode()" title="Klicka för att kopiera rums-kod"
+        class="flex items-center gap-2 bg-emerald-950/90 hover:bg-emerald-900 border-2 border-emerald-400/80 px-3.5 py-1 rounded-xl shadow-lg transition cursor-pointer group">
+        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-300">Rums-kod:</span>
+        <span id="hostRoomCodeDisplay" class="font-mono font-black text-lg sm:text-2xl text-white tracking-widest">XMAS2-000</span>
+        <span class="text-xs text-emerald-300 group-hover:scale-110 transition">📋</span>
+      </button>
+      <div id="roundBadge" class="hidden xl:flex items-center gap-2 bg-blue-950/90 border border-blue-600/60 px-3 py-1 rounded-lg text-sm font-semibold text-blue-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+        <span id="roundModeLabel">Runda 1: Blandat</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-xl bg-blue-950 p-1 border border-blue-700/60">
+        <button id="btnRound1" onclick="switchRound(1)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-[#ffcc00] text-[#03065e] shadow">Runda 1</button>
+        <button id="btnRound2" onclick="switchRound(2)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-blue-200 hover:text-white">Runda 2</button>
+        <button id="btnFinal" onclick="openFinalJeopardy()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-amber-300 hover:bg-blue-900/70">Final</button>
+      </div>
+      <button onclick="openSetupModal()" class="px-3 py-2 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-600/60 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+        <span>👥 Lag (<span id="connectedPlayerCountBadge">0</span>)</span>
+      </button>
+      <button id="btnMute" onclick="toggleMute()" class="px-3 py-2 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-600/60 text-xs sm:text-sm font-semibold transition">🔊 Ljud</button>
+      <button onclick="toggleFullscreen()" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-600/60 text-xs sm:text-sm font-semibold transition">⛶ Fullskärm</button>
+    </div>
+  </header>
+
+  <main id="hostMain" class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-3 sm:py-4 hidden flex-col justify-center">
+    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 bg-blue-950/60 border border-blue-800/60 rounded-xl px-4 py-1.5 text-xs sm:text-sm text-blue-200">
+      <div id="roundInstructionText"><strong class="text-[#ffcc00]">RUNDA 1:</strong> Välj en fråga och låt familjen buzzy!</div>
+      <div class="text-blue-300 font-medium">Frågor kvar: <span id="cluesRemainingCount" class="text-white font-bold">25</span> / 25</div>
+    </div>
+    <div id="jeopardyBoard" class="grid grid-cols-5 gap-2 sm:gap-3 w-full flex-1 min-h-[420px] sm:min-h-[490px]"></div>
+  </main>
+
+  <footer id="hostFooter" class="w-full bg-[#020436]/95 border-t border-blue-800/80 px-3 sm:px-6 py-3 shadow-2xl z-20 hidden">
+    <div id="scoreboardContainer" class="max-w-[1600px] mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+  </footer>
+
+  <div id="clueModal" class="fixed inset-0 bg-[#020430]/95 backdrop-blur-md z-40 hidden flex-col justify-between p-4 sm:p-8">
+    <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 border-b border-blue-700/60 pb-4">
+      <div class="flex items-center gap-3">
+        <span id="modalCategory" class="bg-blue-900 border border-blue-500/50 text-blue-100 font-display uppercase tracking-wider px-4 py-1.5 rounded-xl text-lg sm:text-2xl">KATEGORI</span>
+        <span id="modalPoints" class="bg-[#ffcc00] text-[#03065e] font-display font-bold px-4 py-1.5 rounded-xl text-xl sm:text-2xl shadow">100 PTS</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="btnToggleBuzzerLock" onclick="toggleBuzzerArm()" class="px-4 py-2 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 shadow">🟢 BUZZERS ÖPPNA!</button>
+        <button onclick="resetBuzzersForClue()" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 border border-blue-600 text-sm font-semibold text-blue-100 transition">↺ Nollställ buzzers</button>
+      </div>
+    </div>
+
+    <div class="max-w-5xl w-full mx-auto my-auto flex flex-col items-center text-center py-4 sm:py-6">
+      <div id="winnerBanner" class="hidden w-full max-w-3xl mb-6 rounded-2xl p-4 sm:p-5 border-4 border-[#ffcc00] bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-[#03065e] shadow-2xl buzzer-pulse">
+        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest opacity-85">⚡ FÖRST ATT BUZZA! ⚡</div>
+        <div id="winnerTeamName" class="font-display font-bold text-3xl sm:text-5xl mt-0.5 tracking-wide">LAG 1</div>
+        <div id="runnerUpInfo" class="text-xs sm:text-sm font-bold mt-1.5 text-[#03065e]/90"></div>
+      </div>
+
+      <div id="waitingBuzzerPrompt" class="mb-5 px-5 py-2 rounded-full bg-blue-900/70 border border-blue-500/40 text-blue-200 text-sm sm:text-base font-semibold tracking-wide">
+        Spelarna kan trycka MELLANSLAG på sina telefoner (eller klicka på ett lag nedan) för att buzzy!
+      </div>
+
+      <div class="bg-[#08108f] border-2 border-blue-500/50 rounded-3xl p-6 sm:p-10 md:p-12 w-full shadow-2xl">
+        <p id="modalClueHintLabel" class="text-xs sm:text-sm uppercase tracking-widest text-[#ffcc00] font-bold mb-3">FRÅGA</p>
+        <div id="modalClueText" class="text-2xl sm:text-4xl md:text-5xl font-bold leading-snug text-white text-shadow-jeopardy">Frågetext...</div>
+        <div id="modalAnswerBox" class="hidden mt-8 pt-6 border-t-2 border-blue-400/40 animate-pop">
+          <p class="text-xs sm:text-sm uppercase tracking-widest text-emerald-300 font-extrabold mb-1.5">SVAR</p>
+          <div id="modalAnswerText" class="text-2xl sm:text-4xl font-extrabold text-[#ffcc00] text-shadow-jeopardy">Svar...</div>
+          <p id="modalExtraNote" class="text-sm sm:text-lg text-blue-200 mt-2 italic"></p>
+        </div>
+      </div>
+
+      <div id="modalTeamBuzzBar" class="mt-5 flex flex-wrap justify-center gap-2.5 w-full"></div>
+    </div>
+
+    <div class="max-w-5xl w-full mx-auto border-t border-blue-700/60 pt-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btnRevealAnswer" onclick="revealAnswer()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base sm:text-lg shadow-lg transition">👁️ Visa svar <span class="text-xs opacity-75 ml-1">[R]</span></button>
+      </div>
+      <div id="adjudicationControls" class="hidden flex-wrap items-center gap-2.5">
+        <span id="adjudicatingTeamLabel" class="text-sm sm:text-base font-bold text-[#ffcc00] mr-1">Lag 1:</span>
+        <button onclick="handleAnswerResult(true)" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base sm:text-lg shadow-lg transition">✓ Rätt (+<span class="pts-val">100</span>)</button>
+        <button onclick="handleAnswerResult(false)" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-base sm:text-lg shadow-lg transition">✗ Fel (-<span class="pts-val">100</span>)</button>
+      </div>
+      <button onclick="closeClueModal(true)" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm sm:text-base transition">Stäng fråga ✕</button>
+    </div>
+  </div>
+
+  <div id="finalModal" class="fixed inset-0 bg-[#020430]/95 backdrop-blur-md z-40 hidden flex-col justify-between p-4 sm:p-8">
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between border-b border-blue-700/60 pb-4">
+      <div class="bg-[#ffcc00] text-[#03065e] font-display font-bold text-2xl sm:text-3xl px-4 py-1.5 rounded-xl">FINAL JEOPARDY — JULSPECIAL 2</div>
+      <button onclick="closeFinalModal()" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold">Tillbaka till tavlan ✕</button>
+    </div>
+    <div class="max-w-4xl w-full mx-auto my-auto text-center space-y-6 py-4">
+      <div class="inline-block bg-blue-900/90 border border-blue-500/50 px-5 py-2 rounded-xl text-lg sm:text-2xl font-display uppercase tracking-wider text-[#ffcc00]">Kategori: Året som gått</div>
+      <div id="finalClueCard" class="bg-[#08108f] border-2 border-blue-500/50 rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <p id="finalStagePrompt" class="text-sm text-blue-300 uppercase tracking-widest font-bold mb-3">Steg 1: Låt varje lag skriva ner sin insats (0 upp till nuvarande poäng), visa sedan Final-frågan!</p>
+        <div id="finalClueText" class="hidden text-2xl sm:text-4xl font-bold leading-snug text-white text-shadow-jeopardy">
+          Denna svenska artist fick sitt stora genombrott med låten "Hålla handen" och har vunnit flera Grammisar – men vad heter hon?
+        </div>
+        <div id="finalAnswerText" class="hidden mt-6 pt-6 border-t border-blue-400/40 text-2xl sm:text-4xl font-extrabold text-[#ffcc00]">Veronica Maggio (eller Molly Sandén, beroende på tolkning)</div>
+      </div>
+      <div id="finalWagersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left"></div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button id="btnShowFinalClue" onclick="revealFinalClue()" class="px-6 py-3 rounded-xl bg-[#ffcc00] hover:bg-yellow-300 text-[#03065e] font-extrabold text-lg shadow-lg transition">Visa Final-fråga</button>
+        <button id="btnShowFinalAnswer" onclick="revealFinalAnswer()" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg shadow-lg transition">Visa Final-svar</button>
+      </div>
+    </div>
+    <div class="text-center text-xs text-blue-300">Tips: Använd + och − på varje lags kort för att lägga till eller dra av insatsen!</div>
+  </div>
+
+  <div id="setupModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#070d6e] border-2 border-blue-500/60 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-blue-700/60 pb-4 mb-5">
+        <div>
+          <h2 class="text-2xl font-display font-bold text-[#ffcc00] tracking-wide">RUMSLISTA & BUZZER-INSTÄLLNINGAR</h2>
+          <p class="text-xs sm:text-sm text-blue-200 mt-0.5">Rums-kod: <strong id="setupModalRoomCode" class="font-mono text-[#ffcc00]">XMAS2-000</strong> — Spelare kan ansluta när som helst.</p>
+        </div>
+        <button onclick="closeSetupModal()" class="text-blue-200 hover:text-white text-2xl font-bold px-2">✕</button>
+      </div>
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 bg-blue-950/70 p-3.5 rounded-2xl border border-blue-800">
+        <div>
+          <div class="font-semibold text-sm sm:text-base">Lägg till ett lokalt lag</div>
+          <div class="text-xs text-blue-300">Praktiskt om en grupp delar spelledarens tangentbord eller saknar telefon.</div>
+        </div>
+        <button onclick="addLocalDemoTeam()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 border border-blue-500/50 text-xs sm:text-sm font-bold text-[#ffcc00] transition">+ Lägg till lokalt lag</button>
+      </div>
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">Anslutna spelare & lag (<span id="rosterCountLabel">0</span>)</div>
+      <div id="setupTeamsList" class="space-y-2.5 mb-6"></div>
+      <div class="space-y-3 mb-6">
+        <div class="bg-blue-950/70 p-3.5 rounded-2xl border border-blue-800 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-semibold text-sm sm:text-base">Öppna buzzers automatiskt när fråga öppnas</div>
+            <div class="text-xs text-blue-300">Om av: buzzers är låsta tills du klickar "Öppna buzzers" (eller trycker B).</div>
+          </div>
+          <input id="chkAutoArmBuzzers" type="checkbox" checked onchange="toggleAutoArmSetting(this.checked)" class="w-5 h-5 accent-[#ffcc00] cursor-pointer" />
+        </div>
+        <div class="bg-blue-950/70 p-3.5 rounded-2xl border border-blue-800 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-semibold text-sm sm:text-base">Visa frågetexten på spelarnas telefoner</div>
+            <div class="text-xs text-blue-300">Visar den aktiva frågan på alla skärmar så att alla kan läsa tydligt.</div>
+          </div>
+          <input id="chkMirrorClueToStudents" type="checkbox" checked onchange="toggleMirrorClueSetting(this.checked)" class="w-5 h-5 accent-[#ffcc00] cursor-pointer" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-blue-800">
+        <button onclick="resetEntireGame()" class="px-4 py-2.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-600/60 text-rose-100 text-xs sm:text-sm font-semibold transition">Nollställ alla poäng & tavla</button>
+        <button onclick="closeSetupModal()" class="px-6 py-2.5 rounded-xl bg-[#ffcc00] hover:bg-yellow-300 text-[#03065e] font-extrabold text-sm sm:text-base shadow-lg transition">Klar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-[#ffcc00] text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-2xl z-50 hidden transition-opacity"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const GAME_DATA = {
+      1: {
+        title: "Runda 1: Blandat",
+        instruction: '<strong class="text-[#ffcc00]">RUNDA 1:</strong> Välj en fråga och låt familjen buzzy!',
+        categories: [
+          {
+            name: "Hundraser",
+            clues: [
+              { points: 100, clue: "Vilken liten hundras är känd för att vara mycket vaksam och ha spetsiga öron?", answer: "Chihuahua", note: "" },
+              { points: 200, clue: "Vilken hundras kallas ofta för 'den lilla lejonhunden'?", answer: "Pekinges (eller Shih Tzu)", note: "" },
+              { points: 300, clue: "Vilken stor hundras är känd för att rädda människor i Alperna?", answer: "Bernhardiner", note: "" },
+              { points: 400, clue: "Vilken hundras är känd för att vara snabbast i världen?", answer: "Greyhound", note: "" },
+              { points: 500, clue: "Vilken hundras härstammar från Tyskland och används ofta som polishund?", answer: "Schäfer (eller Rottweiler)", note: "" }
+            ]
+          },
+          {
+            name: "Mat från fjärran",
+            clues: [
+              { points: 100, clue: "Vilket land kommer sushi ifrån?", answer: "Japan", note: "" },
+              { points: 200, clue: "Vad heter den mexikanska maträtten med tortilla, kött och ost?", answer: "Taco (eller quesadilla)", note: "" },
+              { points: 300, clue: "Vilket land är känd för sin curry och naan?", answer: "Indien", note: "" },
+              { points: 400, clue: "Vad heter den italienska rätten med deg, tomatsås och ost?", answer: "Pizza (eller pasta)", note: "" },
+              { points: 500, clue: "Vilket land kommer kimchi ifrån?", answer: "Sydkorea", note: "" }
+            ]
+          },
+          {
+            name: "Vilken sekt",
+            clues: [
+              { points: 100, clue: "Vilken sekt grundades av L. Ron Hubbard?", answer: "Scientologikyrkan", note: "" },
+              { points: 200, clue: "Vilken sekt har en känd symbol med en kors och en cirkel?", answer: "Scientologi (eller Jehovas vittnen)", note: "" },
+              { points: 300, clue: "Vilken sekt grundades i USA på 1800-talet och har starka regler om blodtransfusioner?", answer: "Jehovas vittnen", note: "" },
+              { points: 400, clue: "Vilken sekt grundades av Charles Taze Russell?", answer: "Jehovas vittnen", note: "" },
+              { points: 500, clue: "Vilken sekt är känd för sin tro på UFO:n och har sitt högkvarter i USA?", answer: "Raelismen (eller Scientologi)", note: "" }
+            ]
+          },
+          {
+            name: "Huvudstäder",
+            clues: [
+              { points: 100, clue: "Vad heter huvudstaden i Frankrike?", answer: "Paris", note: "" },
+              { points: 200, clue: "Vad heter huvudstaden i Japan?", answer: "Tokyo", note: "" },
+              { points: 300, clue: "Vad heter huvudstaden i Australien?", answer: "Canberra", note: "" },
+              { points: 400, clue: "Vad heter huvudstaden i Kanada?", answer: "Ottawa", note: "" },
+              { points: 500, clue: "Vad heter huvudstaden i Brasilien?", answer: "Brasília", note: "" }
+            ]
+          },
+          {
+            name: "Oscars vinnare",
+            clues: [
+              { points: 100, clue: "Vilken film vann Oscar för Bästa film 2024?", answer: "Oppenheimer", note: "" },
+              { points: 200, clue: "Vilken skådespelare vann Oscar för sin roll i 'Joker'?", answer: "Joaquin Phoenix", note: "" },
+              { points: 300, clue: "Vilken film vann Oscar för Bästa film 2020?", answer: "Parasite", note: "" },
+              { points: 400, clue: "Vilken skådespelerska har vunnit flest Oscars?", answer: "Katharine Hepburn", note: "" },
+              { points: 500, clue: "Vilken film vann Oscar för Bästa film 1998?", answer: "Titanic", note: "" }
+            ]
+          }
+        ]
+      },
+      2: {
+        title: "Runda 2: Blandat (dubbla poäng)",
+        instruction: '<strong class="text-[#ffcc00]">RUNDA 2 (DUBBLA POÄNG):</strong> Välj en fråga och låt familjen buzzy!',
+        categories: [
+          {
+            name: "Svenska hits",
+            clues: [
+              { points: 200, clue: "Vilken svensk artist sjöng 'The Sign'?", answer: "Ace of Base", note: "" },
+              { points: 400, clue: "Vilken svensk artist sjöng 'Dancing Queen'?", answer: "ABBA", note: "" },
+              { points: 600, clue: "Vilken svensk artist sjöng 'Hålla handen'?", answer: "Veronica Maggio", note: "" },
+              { points: 800, clue: "Vilken svensk artist sjöng 'Jag kommer'?", answer: "Veronica Maggio", note: "" },
+              { points: 1000, clue: "Vilken svensk artist sjöng 'Fånga en fjäril'?", answer: "Carola", note: "" }
+            ]
+          },
+          {
+            name: "Svenska skådespelare",
+            clues: [
+              { points: 200, clue: "Vilken svensk skådespelare spelade Lisbeth Salander i 'Män som hatar kvinnor'?", answer: "Noomi Rapace", note: "" },
+              { points: 400, clue: "Vilken svensk skådespelare är känd för rollen som 'Wallander'?", answer: "Krister Henriksson", note: "" },
+              { points: 600, clue: "Vilken svensk skådespelare spelade i 'Fanny och Alexander'?", answer: "Pernilla August", note: "" },
+              { points: 800, clue: "Vilken svensk skådespelare har vunnit en Oscar?", answer: "Ingrid Bergman (eller Alicia Vikander)", note: "" },
+              { points: 1000, clue: "Vilken svensk skådespelare är känd för rollen som 'Sune'?", answer: "Sven Wollter (eller Gabriel Odenhammar)", note: "" }
+            ]
+          },
+          {
+            name: "Vilken dryck",
+            clues: [
+              { points: 200, clue: "Vad heter den svenska julmusten?", answer: "Julmust", note: "" },
+              { points: 400, clue: "Vilken dryck görs på druvor?", answer: "Vin", note: "" },
+              { points: 600, clue: "Vilken dryck är känd för att innehålla koffein och kommer från Etiopien?", answer: "Kaffe", note: "" },
+              { points: 800, clue: "Vilken dryck är gjord på vatten, socker och citron?", answer: "Lemonad (eller saft)", note: "" },
+              { points: 1000, clue: "Vilken dryck är känd för att vara Japans nationaldryck?", answer: "Sake", note: "" }
+            ]
+          },
+          {
+            name: "Nu och då",
+            clues: [
+              { points: 200, clue: "Vilket år kom den första iPhone?", answer: "2007", note: "" },
+              { points: 400, clue: "Vilket år föll Berlinmuren?", answer: "1989", note: "" },
+              { points: 600, clue: "Vilket år började andra världskriget?", answer: "1939", note: "" },
+              { points: 800, clue: "Vilket år landade människan på månen?", answer: "1969", note: "" },
+              { points: 1000, clue: "Vilket år grundades Sverige som land (ungefär)?", answer: "Omkring 1000-talet (eller 1523 med Gustav Vasa)", note: "" }
+            ]
+          },
+          {
+            name: "Vilken frukt",
+            clues: [
+              { points: 200, clue: "Vilken frukt är känd för att hålla doktorn borta?", answer: "Äpple", note: "" },
+              { points: 400, clue: "Vilken frukt är gul och känd för att vara rik på kalium?", answer: "Banan", note: "" },
+              { points: 600, clue: "Vilken frukt är röd och har små frön på utsidan?", answer: "Jordgubbe", note: "" },
+              { points: 800, clue: "Vilken frukt är känd för att vara mycket sur och används i drinkar?", answer: "Citron (eller lime)", note: "" },
+              { points: 1000, clue: "Vilken frukt är känd för att vara världens mest odlade frukt?", answer: "Banan (eller tomat)", note: "" }
+            ]
+          }
+        ]
+      }
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-2";
+    let db = null, auth = null, currentUser = null, cloudReady = false;
+
+    async function initCloudBackend() {
+      const badge = document.getElementById("cloudStatusBadge");
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyCDFJaClSzT0-S2PjZhlmmPgLTf2jTDN4E",
+          authDomain: "jeoardy-en1.firebaseapp.com",
+          projectId: "jeoardy-en1",
+          storageBucket: "jeoardy-en1.firebasestorage.app",
+          messagingSenderId: "135925258409",
+          appId: "1:135925258409:web:123f01f92d3d4f262e71b8",
+          measurementId: "G-LLX4YFEVQ0"
+        };
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        cloudReady = true;
+        badge.innerHTML = `<span class="text-emerald-300 font-semibold">🟢 Redo för spel!</span>`;
+      } catch (err) {
+        console.error("Cloud init error:", err);
+        badge.innerHTML = `<span class="text-amber-300">⚠️ Lokalt läge (nätverk ej tillgängligt)</span>`;
+      }
+    }
+
+    const TEAM_COLORS = [
+      { id: 0, name: "Royal Blue", bg: "from-blue-600 to-blue-800", border: "border-blue-400", dot: "bg-blue-400" },
+      { id: 1, name: "Emerald", bg: "from-emerald-600 to-emerald-800", border: "border-emerald-400", dot: "bg-emerald-400" },
+      { id: 2, name: "Purple", bg: "from-purple-600 to-purple-800", border: "border-purple-400", dot: "bg-purple-400" },
+      { id: 3, name: "Amber", bg: "from-amber-600 to-amber-800", border: "border-amber-400", dot: "bg-amber-400" },
+      { id: 4, name: "Crimson", bg: "from-rose-600 to-rose-800", border: "border-rose-400", dot: "bg-rose-400" },
+      { id: 5, name: "Cyan", bg: "from-cyan-600 to-cyan-800", border: "border-cyan-400", dot: "bg-cyan-400" }
+    ];
+
+    let appRole = null, roomCode = "", selectedStudentColorIdx = 0, myPlayerId = null;
+    let teams = [], currentRound = 1, completedClues = {}, activeClue = null;
+    let buzzerArmed = false, autoArmBuzzers = true, mirrorClueToStudents = true;
+    let lockedOutTeamIds = new Set(), buzzedTeamId = null, buzzOrderList = [], answerRevealed = false, isMuted = false;
+    let unsubRoom = null, unsubPlayers = null, unsubBuzzes = null;
+    let lastBuzzAttemptMs = 0, localBuzzLocked = false;
+
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioContext(), now = ctx.currentTime;
+        if (type === "buzz") {
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+          o1.type = "triangle"; o2.type = "sine";
+          o1.frequency.setValueAtTime(587.33, now); o2.frequency.setValueAtTime(880, now);
+          g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          o1.connect(g); o2.connect(g); g.connect(ctx.destination); o1.start(now); o2.start(now); o1.stop(now + 0.38); o2.stop(now + 0.38);
+        } else if (type === "correct") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.24, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.35);
+          });
+        } else if (type === "wrong") {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(145, now); o.frequency.linearRampToValueAtTime(110, now + 0.45);
+          g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.45);
+        } else if (type === "select") {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(440, now); o.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+          g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.12);
+        }
+      } catch (e) {}
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("btnMute").textContent = isMuted ? "🔇 Tyst" : "🔊 Ljud";
+      showToast(isMuted ? "Ljud avstängt" : "Ljud påslaget");
+    }
+
+    function renderStudentColorPicker() {
+      const row = document.getElementById("colorPickerRow");
+      row.innerHTML = "";
+      TEAM_COLORS.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `w-9 h-9 rounded-full ${c.dot} border-2 transition cursor-pointer ${selectedStudentColorIdx === idx ? "border-white scale-110 ring-4 ring-[#ffcc00]/70" : "border-black/40 opacity-75 hover:opacity-100"}`;
+        btn.title = c.name;
+        btn.onclick = () => { selectedStudentColorIdx = idx; renderStudentColorPicker(); };
+        row.appendChild(btn);
+      });
+    }
+
+    function generateRoomCode() { return `XMAS2-${Math.floor(100 + Math.random() * 900)}`; }
+    function normalizeRoomCode(raw) {
+      let clean = raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (/^\d{3,4}$/.test(clean)) clean = `XMAS2-${clean}`;
+      return clean;
+    }
+
+    async function startHostSession() {
+      const btn = document.getElementById("btnCreateHostRoom");
+      btn.disabled = true; btn.textContent = "Skapar rum...";
+      roomCode = generateRoomCode(); appRole = "host";
+      if (cloudReady && currentUser) {
+        try {
+          const roomRef = doc(db, "artifacts", appId, "public", "data", "jeopardy_rooms", roomCode);
+          await setDoc(roomRef, {
+            roomCode, hostUid: currentUser.uid, createdAt: serverTimestamp(),
+            round: 1, buzzerArmed: false, mirrorClue: true, activeClue: null,
+            buzzedTeamId: null, buzzedTeamName: null, lockedOutIds: [], answerRevealed: false
+          });
+          subscribeHostListeners();
+        } catch (err) { console.error("Failed to create Firestore room:", err); showToast("Startade i lokalt läge."); }
+      } else { addLocalDemoTeam("Lag 1"); addLocalDemoTeam("Lag 2"); }
+      document.getElementById("landingScreen").classList.add("hidden");
+      document.getElementById("hostHeader").classList.remove("hidden"); document.getElementById("hostHeader").classList.add("flex");
+      document.getElementById("hostMain").classList.remove("hidden"); document.getElementById("hostMain").classList.add("flex");
+      document.getElementById("hostFooter").classList.remove("hidden");
+      document.getElementById("hostRoomCodeDisplay").textContent = roomCode;
+      document.getElementById("setupModalRoomCode").textContent = roomCode;
+      renderBoard(); renderScoreboard();
+      showToast(`Rum ${roomCode} är live!`);
+    }
+
+    function subscribeHostListeners() {
+      if (!cloudReady || !roomCode) return;
+      const playersCol = collection(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`);
+      unsubPlayers = onSnapshot(playersCol, (snapshot) => {
+        const remotePlayers = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          remotePlayers.push({ id: docSnap.id, name: d.name || "Spelare", score: typeof d.score === "number" ? d.score : 0, colorIdx: typeof d.colorIdx === "number" ? d.colorIdx : 0, isLocal: false, joinedAt: d.joinedAtMs || 0 });
+        });
+        remotePlayers.sort((a, b) => a.joinedAt - b.joinedAt);
+        const localTeams = teams.filter((t) => t.isLocal);
+        teams = [...remotePlayers, ...localTeams];
+        document.getElementById("connectedPlayerCountBadge").textContent = teams.length;
+        renderScoreboard();
+        if (activeClue) updateBuzzerUI();
+        if (!document.getElementById("setupModal").classList.contains("hidden")) renderSetupTeams();
+      }, (err) => console.error("Players listener error:", err));
+
+      const buzzesCol = collection(db, "artifacts", appId, "public", "data", `jeopardy_buzzes_${roomCode}`);
+      unsubBuzzes = onSnapshot(buzzesCol, (snapshot) => {
+        if (!activeClue) return;
+        const clueKey = `${activeClue.round}-${activeClue.catIdx}-${activeClue.clueIdx}`;
+        const validBuzzes = [];
+        snapshot.forEach((docSnap) => {
+          const b = docSnap.data();
+          if (b.clueKey !== clueKey) return;
+          if (lockedOutTeamIds.has(b.teamId)) return;
+          const tsMillis = b.serverTs && typeof b.serverTs.toMillis === "function" ? b.serverTs.toMillis() : b.clientTs || Date.now();
+          validBuzzes.push({ docId: docSnap.id, teamId: b.teamId, name: b.teamName, tsMillis });
+        });
+        if (validBuzzes.length === 0) return;
+        validBuzzes.sort((a, b) => a.tsMillis - b.tsMillis);
+        const earliest = validBuzzes[0].tsMillis;
+        buzzOrderList = validBuzzes.map((item, idx) => ({ teamId: item.teamId, name: item.name, deltaMs: idx === 0 ? 0 : Math.max(1, Math.round(item.tsMillis - earliest)) }));
+        if (buzzedTeamId === null && buzzerArmed) {
+          buzzedTeamId = validBuzzes[0].teamId; buzzerArmed = false; playSound("buzz");
+          syncRoomStateToCloud(); updateBuzzerUI(); renderScoreboard();
+        } else if (buzzedTeamId !== null) updateBuzzerUI();
+      }, (err) => console.error("Buzzes listener error:", err));
+    }
+
+    async function syncRoomStateToCloud() {
+      if (!cloudReady || appRole !== "host" || !roomCode) return;
+      try {
+        const roomRef = doc(db, "artifacts", appId, "public", "data", "jeopardy_rooms", roomCode);
+        const winnerObj = buzzedTeamId ? teams.find((t) => t.id === buzzedTeamId) : null;
+        await updateDoc(roomRef, {
+          round: currentRound, buzzerArmed, mirrorClue: mirrorClueToStudents,
+          activeClue: activeClue ? {
+            clueKey: `${activeClue.round}-${activeClue.catIdx}-${activeClue.clueIdx}`,
+            category: GAME_DATA[activeClue.round].categories[activeClue.catIdx].name,
+            points: activeClue.data.points,
+            clueText: mirrorClueToStudents ? activeClue.data.clue : "Titta på skärmen för frågan!",
+            answerText: answerRevealed ? activeClue.data.answer : null
+          } : null,
+          buzzedTeamId: buzzedTeamId || null, buzzedTeamName: winnerObj ? winnerObj.name : null,
+          lockedOutIds: Array.from(lockedOutTeamIds), answerRevealed
+        });
+      } catch (err) { console.error("Sync room state error:", err); }
+    }
+
+    async function handleStudentJoin(e) {
+      e.preventDefault();
+      const rawCode = document.getElementById("inputRoomCode").value;
+      const playerName = document.getElementById("inputPlayerName").value.trim();
+      const code = normalizeRoomCode(rawCode);
+      if (!code || !playerName) return;
+      if (!cloudReady || !currentUser) { showToast("Nätverket är inte redo än. Vänta lite och försök igen."); return; }
+      const btn = document.getElementById("btnStudentJoin");
+      btn.disabled = true; btn.textContent = "Ansluter...";
+      try {
+        const roomRef = doc(db, "artifacts", appId, "public", "data", "jeopardy_rooms", code);
+        const roomSnap = await getDoc(roomRef);
+        if (!roomSnap.exists()) {
+          showToast(`Rum "${code}" hittades inte! Kolla koden.`);
+          btn.disabled = false; btn.textContent = "Gå med & öppna buzzer →"; return;
+        }
+        roomCode = code; appRole = "student"; myPlayerId = currentUser.uid;
+        const playerRef = doc(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`, myPlayerId);
+        await setDoc(playerRef, { name: playerName, score: 0, colorIdx: selectedStudentColorIdx, joinedAtMs: Date.now() });
+        document.getElementById("landingScreen").classList.add("hidden");
+        document.getElementById("studentView").classList.remove("hidden"); document.getElementById("studentView").classList.add("flex");
+        document.getElementById("studentHeaderName").textContent = playerName;
+        document.getElementById("studentHeaderRoom").textContent = roomCode;
+        const colorObj = TEAM_COLORS[selectedStudentColorIdx % TEAM_COLORS.length];
+        document.getElementById("studentAvatarDot").className = `w-4 h-4 rounded-full ${colorObj.dot} shrink-0 ring-2 ring-white/40`;
+        subscribeStudentListeners();
+      } catch (err) {
+        console.error("Student join error:", err);
+        showToast("Kunde inte ansluta. Kolla uppkopplingen.");
+        btn.disabled = false; btn.textContent = "Gå med & öppna buzzer →";
+      }
+    }
+
+    let studentState = { activeClue: null, buzzerArmed: false, buzzedTeamId: null, buzzedTeamName: null, lockedOutIds: [], hasBuzzedThisClue: false, lastClueKey: null };
+
+    function subscribeStudentListeners() {
+      const myPlayerRef = doc(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`, myPlayerId);
+      unsubPlayers = onSnapshot(myPlayerRef, (snap) => {
+        if (!snap.exists()) { showToast("Du togs bort från rummet."); leaveStudentRoom(); return; }
+        const d = snap.data();
+        document.getElementById("studentHeaderScore").textContent = d.score ?? 0;
+        document.getElementById("studentHeaderName").textContent = d.name || "Spelare";
+      }, (err) => console.error("Student profile listener error:", err));
+
+      const roomRef = doc(db, "artifacts", appId, "public", "data", "jeopardy_rooms", roomCode);
+      unsubRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const room = snap.data();
+        const newClueKey = room.activeClue ? room.activeClue.clueKey : null;
+        if (newClueKey !== studentState.lastClueKey || (room.buzzerArmed && !room.buzzedTeamId && !(room.lockedOutIds || []).includes(myPlayerId))) {
+          studentState.hasBuzzedThisClue = false; localBuzzLocked = false;
+        }
+        studentState.lastClueKey = newClueKey;
+        studentState.activeClue = room.activeClue;
+        studentState.buzzerArmed = !!room.buzzerArmed;
+        studentState.buzzedTeamId = room.buzzedTeamId;
+        studentState.buzzedTeamName = room.buzzedTeamName;
+        studentState.lockedOutIds = room.lockedOutIds || [];
+        updateStudentBuzzerScreen();
+      }, (err) => console.error("Student room listener error:", err));
+    }
+
+    function updateStudentBuzzerScreen() {
+      const clueCat = document.getElementById("studentClueCategory"), cluePts = document.getElementById("studentCluePoints");
+      const clueTxt = document.getElementById("studentClueText"), revAns = document.getElementById("studentRevealedAnswer");
+      const statusBanner = document.getElementById("studentStatusBanner"), btn = document.getElementById("studentBigBuzzer");
+      const icon = document.getElementById("studentBuzzerIcon"), label = document.getElementById("studentBuzzerLabel");
+
+      if (studentState.activeClue) {
+        clueCat.textContent = studentState.activeClue.category;
+        cluePts.textContent = `${studentState.activeClue.points} PTS`; cluePts.classList.remove("hidden");
+        clueTxt.textContent = studentState.activeClue.clueText;
+        if (studentState.activeClue.answerText) { revAns.textContent = `Svar: ${studentState.activeClue.answerText}`; revAns.classList.remove("hidden"); }
+        else revAns.classList.add("hidden");
+      } else {
+        clueCat.textContent = "STANDBY"; cluePts.classList.add("hidden");
+        clueTxt.textContent = "Väntar på att spelledaren väljer en fråga..."; revAns.classList.add("hidden");
+      }
+
+      const amLockedOut = studentState.lockedOutIds.includes(myPlayerId);
+      const iAmWinner = studentState.buzzedTeamId === myPlayerId;
+      const someoneElseWon = studentState.buzzedTeamId && studentState.buzzedTeamId !== myPlayerId;
+
+      if (!studentState.activeClue) {
+        btn.disabled = true; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-slate-600 to-slate-800 border-8 border-slate-500 flex flex-col items-center justify-center text-white cursor-not-allowed";
+        icon.textContent = "⏳"; label.textContent = "STANDBY";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-slate-800/90 border border-slate-600 text-slate-200 font-extrabold text-base sm:text-xl tracking-wide uppercase shadow";
+        statusBanner.textContent = "Väntar på att spelledaren öppnar en fråga...";
+      } else if (iAmWinner) {
+        btn.disabled = true; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-8 border-white flex flex-col items-center justify-center text-[#03065e] buzzer-pulse";
+        icon.textContent = "⚡"; label.textContent = "DU ÄR UPPE!";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-[#ffcc00] border-2 border-white text-[#03065e] font-black text-base sm:text-xl tracking-wide uppercase shadow-xl";
+        statusBanner.textContent = "🎉 LÅST IN – DU VAR FÖRST! SÄG DITT SVAR!";
+      } else if (someoneElseWon) {
+        btn.disabled = true; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-slate-700 to-slate-900 border-8 border-slate-600 flex flex-col items-center justify-center text-slate-300 cursor-not-allowed";
+        icon.textContent = "🔒"; label.textContent = "LÅST";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-blue-950 border border-blue-500/60 text-blue-200 font-extrabold text-base sm:text-xl tracking-wide uppercase shadow";
+        statusBanner.textContent = `🔒 ${studentState.buzzedTeamName || "Ett annat lag"} buzzade först!`;
+      } else if (amLockedOut) {
+        btn.disabled = true; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-rose-900 to-rose-950 border-8 border-rose-700 flex flex-col items-center justify-center text-rose-300 cursor-not-allowed";
+        icon.textContent = "✗"; label.textContent = "LÅST UTE";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-rose-950/90 border border-rose-600 text-rose-200 font-extrabold text-base sm:text-xl tracking-wide uppercase shadow";
+        statusBanner.textContent = "Låst ute för den här frågan – väntar på andra lag";
+      } else if (studentState.buzzerArmed && !studentState.hasBuzzedThisClue && !localBuzzLocked) {
+        btn.disabled = false; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-red-500 via-red-600 to-red-800 hover:from-red-400 hover:to-red-700 border-8 border-red-300 flex flex-col items-center justify-center text-white cursor-pointer";
+        icon.textContent = "🔔"; label.textContent = "BUZZA NU!";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-emerald-600 border-2 border-emerald-300 text-white font-black text-base sm:text-xl tracking-wide uppercase shadow-xl animate-pulse";
+        statusBanner.textContent = "🟢 BUZZERS ÖPPNA! TRYCK MELLANSLAG NU!";
+      } else {
+        btn.disabled = true; btn.className = "student-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-slate-600 to-slate-800 border-8 border-slate-500 flex flex-col items-center justify-center text-white cursor-not-allowed";
+        icon.textContent = "⏳"; label.textContent = (studentState.hasBuzzedThisClue || localBuzzLocked) ? "SKICKAT..." : "VÄNTA";
+        statusBanner.className = "w-full py-3 px-4 rounded-2xl bg-amber-950/90 border border-amber-500/60 text-amber-200 font-extrabold text-base sm:text-xl tracking-wide uppercase shadow";
+        statusBanner.textContent = (studentState.hasBuzzedThisClue || localBuzzLocked) ? "Buzz skickad! Kollar vem som var snabbast..." : "Spelledaren läser frågan – gör er redo!";
+      }
+    }
+
+    async function handleStudentBuzzAttempt() {
+      const now = Date.now();
+      if (now - lastBuzzAttemptMs < 250) return;
+      lastBuzzAttemptMs = now;
+      if (appRole !== "student") return;
+      if (!studentState.activeClue) return;
+      if (!studentState.buzzerArmed) { showToast("⏳ Vänta – buzzers är inte öppna än!"); return; }
+      if (studentState.hasBuzzedThisClue || localBuzzLocked || studentState.lockedOutIds.includes(myPlayerId)) return;
+
+      localBuzzLocked = true;
+      studentState.hasBuzzedThisClue = true;
+      playSound("buzz");
+      updateStudentBuzzerScreen();
+
+      try {
+        const clueKey = studentState.activeClue.clueKey;
+        const buzzDocId = `${clueKey}_${myPlayerId}`;
+        const buzzRef = doc(db, "artifacts", appId, "public", "data", `jeopardy_buzzes_${roomCode}`, buzzDocId);
+        const myName = document.getElementById("studentHeaderName").textContent;
+        await setDoc(buzzRef, { clueKey, teamId: myPlayerId, teamName: myName, serverTs: serverTimestamp(), clientTs: Date.now() });
+      } catch (err) {
+        console.error("Buzz submit error:", err);
+        studentState.hasBuzzedThisClue = false; localBuzzLocked = false; updateStudentBuzzerScreen();
+      }
+    }
+
+    function leaveStudentRoom() {
+      if (unsubRoom) unsubRoom(); if (unsubPlayers) unsubPlayers();
+      appRole = null; roomCode = "";
+      document.getElementById("studentView").classList.add("hidden"); document.getElementById("studentView").classList.remove("flex");
+      document.getElementById("landingScreen").classList.remove("hidden");
+      const btn = document.getElementById("btnStudentJoin"); btn.disabled = false; btn.textContent = "Gå med & öppna buzzer →";
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("jeopardyBoard"), roundObj = GAME_DATA[currentRound];
+      board.innerHTML = "";
+      document.getElementById("roundModeLabel").textContent = roundObj.title;
+      document.getElementById("roundInstructionText").innerHTML = roundObj.instruction;
+      const btn1 = document.getElementById("btnRound1"), btn2 = document.getElementById("btnRound2");
+      if (currentRound === 1) {
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-[#ffcc00] text-[#03065e] shadow";
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-blue-200 hover:text-white";
+      } else {
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-[#ffcc00] text-[#03065e] shadow";
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-blue-200 hover:text-white";
+      }
+      roundObj.categories.forEach((cat) => {
+        const headerCell = document.createElement("div");
+        headerCell.className = "bg-[#070d8a] border-2 border-blue-500/50 rounded-xl p-2 sm:p-3 flex items-center justify-center text-center font-display font-bold uppercase text-sm sm:text-lg md:text-xl lg:text-2xl text-white text-shadow-jeopardy card-shadow leading-tight";
+        headerCell.textContent = cat.name; board.appendChild(headerCell);
+      });
+      let remaining = 0;
+      for (let clueIdx = 0; clueIdx < 5; clueIdx++) {
+        for (let catIdx = 0; catIdx < 5; catIdx++) {
+          const clueObj = roundObj.categories[catIdx].clues[clueIdx];
+          const key = `${currentRound}-${catIdx}-${clueIdx}`;
+          const isDone = !!completedClues[key]; if (!isDone) remaining++;
+          const tile = document.createElement("button"); tile.type = "button";
+          if (isDone) {
+            tile.className = "bg-[#04074a]/60 border border-blue-900/50 rounded-xl flex items-center justify-center text-blue-800/40 font-display font-bold text-xl sm:text-3xl cursor-pointer hover:border-blue-700/60 transition";
+            tile.innerHTML = `<span class="text-xs sm:text-sm uppercase tracking-widest opacity-40">Använd</span>`;
+          } else {
+            tile.className = "bg-[#0a119e] hover:bg-[#1621d4] active:scale-[0.98] border-2 border-blue-500/40 hover:border-[#ffcc00] rounded-xl flex items-center justify-center font-display font-bold text-2xl sm:text-4xl md:text-5xl text-[#ffcc00] text-shadow-jeopardy card-shadow transition-all duration-150 cursor-pointer";
+            tile.textContent = clueObj.points;
+          }
+          tile.onclick = () => openClue(currentRound, catIdx, clueIdx);
+          board.appendChild(tile);
+        }
+      }
+      document.getElementById("cluesRemainingCount").textContent = remaining;
+    }
+
+    function renderScoreboard() {
+      const container = document.getElementById("scoreboardContainer");
+      if (teams.length === 0) {
+        container.className = "max-w-[1600px] mx-auto flex items-center justify-center py-2";
+        container.innerHTML = `<div class="text-center text-sm sm:text-base text-blue-200 bg-blue-950/80 border border-blue-700/70 rounded-2xl px-6 py-3">Väntar på spelare! Dela rums-koden <strong class="font-mono text-[#ffcc00] text-lg px-2 py-0.5 bg-black/40 rounded">${escapeHtml(roomCode)}</strong></div>`;
+        return;
+      }
+      const colsClass = teams.length <= 2 ? "grid-cols-2" : teams.length === 3 ? "grid-cols-3" : teams.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6";
+      container.className = `max-w-[1600px] mx-auto grid ${colsClass} gap-2.5 sm:gap-3.5`;
+      container.innerHTML = "";
+      const step = currentRound === 1 ? 100 : 200;
+      teams.forEach((team, idx) => {
+        const colorIdx = typeof team.colorIdx === "number" ? team.colorIdx : idx;
+        const theme = TEAM_COLORS[colorIdx % TEAM_COLORS.length];
+        const isWinner = buzzedTeamId === team.id;
+        const card = document.createElement("div");
+        card.className = `relative rounded-2xl p-2.5 sm:p-3.5 bg-gradient-to-b ${theme.bg} border-2 ${isWinner ? "border-[#ffcc00] ring-4 ring-[#ffcc00]/50 scale-[1.02]" : theme.border + "/60"} shadow-lg transition-all flex flex-col justify-between`;
+        const scoreColor = team.score < 0 ? "text-rose-200" : "text-white";
+        const badgeText = team.isLocal ? "LOKALT" : "📱 LIVE";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-sm sm:text-lg truncate text-white drop-shadow">${escapeHtml(team.name)}</div>
+            <span class="px-2 py-0.5 rounded-md bg-black/40 border border-white/20 text-[10px] sm:text-xs font-mono font-bold text-[#ffcc00] shrink-0">${badgeText}</span>
+          </div>
+          <div class="flex items-center justify-between mt-1.5 gap-2">
+            <div class="font-display font-bold text-2xl sm:text-3xl md:text-4xl ${scoreColor} tracking-wide">${team.score}</div>
+            <div class="flex items-center gap-1">
+              <button onclick="adjustScore('${team.id}', -${step})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/35 hover:bg-black/60 text-white font-bold text-base flex items-center justify-center transition">−</button>
+              <button onclick="adjustScore('${team.id}', ${step})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/35 hover:bg-black/60 text-white font-bold text-base flex items-center justify-center transition">+</button>
+            </div>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function switchRound(roundNum) { currentRound = roundNum; renderBoard(); renderScoreboard(); syncRoomStateToCloud(); showToast(`Bytte till ${GAME_DATA[roundNum].title}`); }
+
+    async function adjustScore(teamId, delta) {
+      const team = teams.find((t) => String(t.id) === String(teamId)); if (!team) return;
+      team.score += delta; renderScoreboard();
+      if (!team.isLocal && cloudReady && roomCode) {
+        try { await updateDoc(doc(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`, String(team.id)), { score: team.score }); }
+        catch (err) { console.error("Score update error:", err); }
+      }
+    }
+
+    function openClue(round, catIdx, clueIdx) {
+      playSound("select");
+      const category = GAME_DATA[round].categories[catIdx], clueData = category.clues[clueIdx];
+      activeClue = { round, catIdx, clueIdx, data: clueData };
+      buzzedTeamId = null; buzzOrderList = []; answerRevealed = false; lockedOutTeamIds.clear();
+      buzzerArmed = autoArmBuzzers;
+      document.getElementById("modalCategory").textContent = category.name;
+      document.getElementById("modalPoints").textContent = `${clueData.points} PTS`;
+      document.getElementById("modalClueHintLabel").textContent = round === 1 ? "FRÅGA — DISKUTERA I LAGET" : "FRÅGA (DUBBLA POÄNG) — FÖRKLARA";
+      document.getElementById("modalClueText").textContent = clueData.clue;
+      document.getElementById("modalAnswerText").textContent = clueData.answer;
+      document.getElementById("modalExtraNote").textContent = clueData.note || "";
+      document.getElementById("modalAnswerBox").classList.add("hidden");
+      document.querySelectorAll(".pts-val").forEach((el) => (el.textContent = clueData.points));
+      updateBuzzerUI(); syncRoomStateToCloud();
+      const modal = document.getElementById("clueModal"); modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    function closeClueModal(markCompleted = true) {
+      if (activeClue && markCompleted) completedClues[`${activeClue.round}-${activeClue.catIdx}-${activeClue.clueIdx}`] = true;
+      activeClue = null; buzzerArmed = false; buzzedTeamId = null; buzzOrderList = []; answerRevealed = false;
+      syncRoomStateToCloud();
+      const modal = document.getElementById("clueModal"); modal.classList.add("hidden"); modal.classList.remove("flex");
+      renderBoard(); renderScoreboard();
+    }
+
+    function toggleBuzzerArm() {
+      if (!activeClue) return;
+      if (buzzedTeamId !== null) { resetBuzzersForClue(); return; }
+      buzzerArmed = !buzzerArmed;
+      updateBuzzerUI(); syncRoomStateToCloud();
+    }
+
+    function resetBuzzersForClue() {
+      buzzedTeamId = null; buzzOrderList = []; lockedOutTeamIds.clear(); buzzerArmed = true;
+      updateBuzzerUI(); renderScoreboard(); syncRoomStateToCloud();
+      showToast("Buzzers nollställda & öppna för alla lag!");
+    }
+
+    function triggerManualHostBuzz(teamId) {
+      if (!activeClue || lockedOutTeamIds.has(teamId)) return;
+      const team = teams.find((t) => String(t.id) === String(teamId)); if (!team) return;
+      if (buzzedTeamId === null) {
+        buzzedTeamId = team.id; buzzerArmed = false; buzzOrderList = [{ teamId: team.id, name: team.name, deltaMs: 0 }];
+        playSound("buzz"); updateBuzzerUI(); renderScoreboard(); syncRoomStateToCloud();
+      }
+    }
+
+    function updateBuzzerUI() {
+      const lockBtn = document.getElementById("btnToggleBuzzerLock"), winnerBanner = document.getElementById("winnerBanner");
+      const waitingPrompt = document.getElementById("waitingBuzzerPrompt"), adjControls = document.getElementById("adjudicationControls");
+      if (buzzedTeamId !== null) {
+        const winner = teams.find((t) => String(t.id) === String(buzzedTeamId));
+        lockBtn.className = "px-4 py-2 rounded-xl font-bold text-sm sm:text-base bg-amber-500 text-[#03065e] shadow";
+        lockBtn.textContent = "🔒 LÅST (LAG BUZZADE)";
+        winnerBanner.classList.remove("hidden");
+        document.getElementById("winnerTeamName").textContent = winner ? `${winner.name} BUZZADE FÖRST!` : "LAG BUZZADE FÖRST!";
+        const runnerUps = buzzOrderList.slice(1, 4).map((b, i) => `#${i + 2} ${b.name} (+${b.deltaMs} ms)`);
+        document.getElementById("runnerUpInfo").textContent = runnerUps.length > 0 ? `Ordning: ${runnerUps.join("  •  ")}` : "Första buzzer-trycket registrerat!";
+        waitingPrompt.classList.add("hidden"); adjControls.classList.remove("hidden"); adjControls.classList.add("flex");
+        document.getElementById("adjudicatingTeamLabel").textContent = `${winner ? winner.name : "Lag"}:`;
+      } else {
+        winnerBanner.classList.add("hidden"); adjControls.classList.add("hidden"); adjControls.classList.remove("flex"); waitingPrompt.classList.remove("hidden");
+        if (buzzerArmed) {
+          lockBtn.className = "px-4 py-2 rounded-xl font-bold text-sm sm:text-base bg-emerald-500 hover:bg-emerald-400 text-[#03065e] shadow transition";
+          lockBtn.textContent = "🟢 BUZZERS ÖPPNA!";
+          waitingPrompt.textContent = "⚡ BUZZERS ÖPPNA! Tryck MELLANSLAG på er telefon för att svara!";
+          waitingPrompt.className = "mb-5 px-5 py-2 rounded-full bg-emerald-950/80 border border-emerald-400/50 text-emerald-200 text-sm sm:text-base font-semibold tracking-wide";
+        } else {
+          lockBtn.className = "px-4 py-2 rounded-xl font-bold text-sm sm:text-base bg-rose-600 hover:bg-rose-500 text-white shadow transition";
+          lockBtn.textContent = "🔴 Buzzers låsta — läser frågan (Klicka eller [B])";
+          waitingPrompt.textContent = "Buzzers låsta — spelledaren läser frågan...";
+          waitingPrompt.className = "mb-5 px-5 py-2 rounded-full bg-rose-950/80 border border-rose-500/50 text-rose-200 text-sm sm:text-base font-semibold tracking-wide";
+        }
+      }
+      const buzzBar = document.getElementById("modalTeamBuzzBar"); buzzBar.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const colorIdx = typeof team.colorIdx === "number" ? team.colorIdx : idx;
+        const theme = TEAM_COLORS[colorIdx % TEAM_COLORS.length];
+        const isLockedOut = lockedOutTeamIds.has(team.id), isCurrentWinner = String(buzzedTeamId) === String(team.id);
+        const btn = document.createElement("button"); btn.type = "button"; btn.disabled = isLockedOut;
+        btn.className = `px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center gap-2 ${
+          isCurrentWinner ? "bg-[#ffcc00] text-[#03065e] border-white scale-105 shadow-xl" : isLockedOut ? "bg-slate-900/60 text-slate-500 border-slate-700 cursor-not-allowed line-through" : `bg-gradient-to-b ${theme.bg} text-white ${theme.border}/70 hover:scale-105 cursor-pointer shadow`
+        }`;
+        btn.innerHTML = `<span>${escapeHtml(team.name)}</span>`;
+        btn.onclick = () => triggerManualHostBuzz(team.id);
+        buzzBar.appendChild(btn);
+      });
+    }
+
+    function revealAnswer() { answerRevealed = true; document.getElementById("modalAnswerBox").classList.remove("hidden"); syncRoomStateToCloud(); }
+
+    async function handleAnswerResult(isCorrect) {
+      if (!activeClue || buzzedTeamId === null) return;
+      const pts = activeClue.data.points, team = teams.find((t) => String(t.id) === String(buzzedTeamId));
+      if (!team) return;
+      if (isCorrect) {
+        playSound("correct"); await adjustScore(team.id, pts); revealAnswer();
+        showToast(`${team.name} fick +${pts} poäng!`);
+        buzzedTeamId = null; buzzerArmed = false; updateBuzzerUI(); syncRoomStateToCloud();
+      } else {
+        playSound("wrong"); await adjustScore(team.id, -pts); lockedOutTeamIds.add(team.id);
+        showToast(`${team.name} förlorade -${pts} poäng! Buzzers öppnas igen.`);
+        buzzedTeamId = null; buzzOrderList = []; buzzerArmed = lockedOutTeamIds.size < teams.length;
+        updateBuzzerUI(); renderScoreboard(); syncRoomStateToCloud();
+      }
+    }
+
+    function openFinalJeopardy() {
+      document.getElementById("finalClueText").classList.add("hidden");
+      document.getElementById("finalAnswerText").classList.add("hidden");
+      document.getElementById("btnShowFinalClue").classList.remove("hidden");
+      document.getElementById("btnShowFinalAnswer").classList.add("hidden");
+      document.getElementById("finalStagePrompt").textContent = "Steg 1: Låt varje lag skriva ner sin insats (0 upp till nuvarande poäng), visa sedan Final-frågan!";
+      renderFinalWagersGrid();
+      const modal = document.getElementById("finalModal"); modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    function renderFinalWagersGrid() {
+      const grid = document.getElementById("finalWagersGrid"); grid.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const colorIdx = typeof team.colorIdx === "number" ? team.colorIdx : idx;
+        const theme = TEAM_COLORS[colorIdx % TEAM_COLORS.length];
+        const maxWager = Math.max(0, team.score);
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-4 bg-gradient-to-b ${theme.bg} border-2 ${theme.border}/60 shadow-lg space-y-2`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-base text-white truncate">${escapeHtml(team.name)}</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-black/40 text-[#ffcc00]">INSATS</span>
+          </div>
+          <div class="text-xs text-blue-100">Nuvarande poäng: <strong id="finalScore-${team.id}">${team.score}</strong></div>
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold block mb-1">Insats (0 – ${maxWager})</label>
+            <input id="wagerInput-${team.id}" type="number" min="0" max="${maxWager}" value="0"
+              class="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/25 text-white font-bold text-base focus:outline-none focus:border-[#ffcc00]" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="applyFinalWager('${team.id}', true)" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">+ Rätt</button>
+            <button onclick="applyFinalWager('${team.id}', false)" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold text-xs text-white transition">− Fel</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function closeFinalModal() { const modal = document.getElementById("finalModal"); modal.classList.add("hidden"); modal.classList.remove("flex"); renderScoreboard(); }
+    function revealFinalClue() {
+      document.getElementById("finalClueText").classList.remove("hidden");
+      document.getElementById("btnShowFinalClue").classList.add("hidden");
+      document.getElementById("btnShowFinalAnswer").classList.remove("hidden");
+      document.getElementById("finalStagePrompt").textContent = "Steg 2: Ge lagen 30 sekunder att skriva ner sitt svar, visa sedan rätt svar!";
+    }
+    function revealFinalAnswer() { document.getElementById("finalAnswerText").classList.remove("hidden"); document.getElementById("btnShowFinalAnswer").classList.add("hidden"); }
+
+    async function applyFinalWager(teamId, won) {
+      const input = document.getElementById(`wagerInput-${teamId}`), val = parseInt(input.value, 10) || 0;
+      const team = teams.find((t) => String(t.id) === String(teamId)); if (!team) return;
+      if (won) playSound("correct"); else playSound("wrong");
+      await adjustScore(team.id, won ? val : -val);
+      document.getElementById(`finalScore-${team.id}`).textContent = team.score;
+    }
+
+    function openSetupModal() { renderSetupTeams(); const m = document.getElementById("setupModal"); m.classList.remove("hidden"); m.classList.add("flex"); }
+    function closeSetupModal() { const m = document.getElementById("setupModal"); m.classList.add("hidden"); m.classList.remove("flex"); renderScoreboard(); }
+
+    function addLocalDemoTeam(customName) {
+      const idx = teams.length, name = customName || `Lokalt lag ${idx + 1}`;
+      teams.push({ id: `local_${Date.now()}_${idx}`, name, score: 0, colorIdx: idx % TEAM_COLORS.length, isLocal: true });
+      document.getElementById("connectedPlayerCountBadge").textContent = teams.length;
+      renderSetupTeams(); renderScoreboard();
+    }
+
+    async function removeTeamFromRoom(teamId) {
+      const team = teams.find((t) => String(t.id) === String(teamId)); if (!team) return;
+      if (team.isLocal) teams = teams.filter((t) => String(t.id) !== String(teamId));
+      else if (cloudReady && roomCode) {
+        try { await deleteDoc(doc(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`, String(team.id))); }
+        catch (err) { console.error("Remove player error:", err); }
+      }
+      document.getElementById("connectedPlayerCountBadge").textContent = teams.length;
+      renderSetupTeams(); renderScoreboard();
+    }
+
+    function renderSetupTeams() {
+      const list = document.getElementById("setupTeamsList");
+      document.getElementById("rosterCountLabel").textContent = teams.length;
+      list.innerHTML = "";
+      if (teams.length === 0) {
+        list.innerHTML = `<div class="text-sm text-blue-300 bg-blue-950/60 border border-blue-800/60 rounded-xl p-4 text-center">Inga spelare har anslutit än. Dela rums-koden <strong class="font-mono text-[#ffcc00]">${escapeHtml(roomCode)}</strong>!</div>`;
+        return;
+      }
+      teams.forEach((team, idx) => {
+        const colorIdx = typeof team.colorIdx === "number" ? team.colorIdx : idx;
+        const theme = TEAM_COLORS[colorIdx % TEAM_COLORS.length];
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-3 bg-blue-950/90 border border-blue-700/60 p-3 rounded-2xl";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3.5 h-3.5 rounded-full ${theme.dot} shrink-0"></span>
+            <span class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(team.name)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-black/40 text-blue-200 font-mono shrink-0">${team.isLocal ? "Lokalt" : "Telefon"}</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-display font-bold text-lg text-[#ffcc00]">${team.score} p</span>
+            <button type="button" onclick="removeTeamFromRoom('${team.id}')" class="px-2.5 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-700 text-rose-100 text-xs font-bold transition">Ta bort ✕</button>
+          </div>`;
+        list.appendChild(row);
+      });
+    }
+
+    function toggleAutoArmSetting(val) { autoArmBuzzers = val; }
+    function toggleMirrorClueSetting(val) { mirrorClueToStudents = val; syncRoomStateToCloud(); }
+
+    async function resetEntireGame() {
+      completedClues = {}; currentRound = 1;
+      for (const t of teams) {
+        t.score = 0;
+        if (!t.isLocal && cloudReady && roomCode) {
+          try { await updateDoc(doc(db, "artifacts", appId, "public", "data", `jeopardy_players_${roomCode}`, String(t.id)), { score: 0 }); } catch (e) {}
+        }
+      }
+      closeSetupModal(); renderBoard(); renderScoreboard(); syncRoomStateToCloud();
+      showToast("Tavla och alla poäng har nollställts!");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (appRole === "student" && e.code === "Space") {
+        e.preventDefault();
+        const btn = document.getElementById("studentBigBuzzer");
+        btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 120);
+        handleStudentBuzzAttempt(); return;
+      }
+      if (appRole === "host" && activeClue) {
+        if (e.code === "KeyR") { e.preventDefault(); revealAnswer(); }
+        else if (e.code === "KeyB") { e.preventDefault(); toggleBuzzerArm(); }
+        else if (e.code === "Escape") { e.preventDefault(); closeClueModal(false); }
+      }
+    });
+
+    function copyRoomCode() {
+      if (!roomCode) return;
+      const tempInput = document.createElement("input"); tempInput.value = roomCode;
+      document.body.appendChild(tempInput); tempInput.select(); document.execCommand("copy"); document.body.removeChild(tempInput);
+      showToast(`Kopierade rums-kod: ${roomCode}`);
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox"); box.textContent = msg; box.classList.remove("hidden");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    Object.assign(window, {
+      startHostSession, handleStudentJoin, handleStudentBuzzAttempt, leaveStudentRoom, switchRound, adjustScore,
+      openClue, closeClueModal, toggleBuzzerArm, resetBuzzersForClue, triggerManualHostBuzz, revealAnswer,
+      handleAnswerResult, openFinalJeopardy, closeFinalModal, applyFinalWager, revealFinalClue, revealFinalAnswer,
+      openSetupModal, closeSetupModal, addLocalDemoTeam, removeTeamFromRoom, toggleAutoArmSetting, toggleMirrorClueSetting,
+      resetEntireGame, toggleMute, toggleFullscreen, copyRoomCode
+    });
+
+    window.addEventListener("DOMContentLoaded", () => { renderStudentColorPicker(); initCloudBackend(); });
+  </script>
+</body>
+</html>
